@@ -1,0 +1,19 @@
+#
+#  Systemd service file for the tile server health guard
+#
+#  Not a template unit: renderd is one daemon per host, serving every style
+#  on it, so there is one check, not one per style.
+#
+#  Runs as root because it reads the renderd unit's journal; there is no
+#  privileged operation beyond that.
+#
+
+[Unit]
+Description=Check renderd and tile replication health
+Documentation=https://github.com/opengeofiction-net/ogf-server-scripts
+After=renderd.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/opengeofiction/renderd-health.env
+ExecStart=/opt/opengeofiction/ogf-server-scripts/bin/renderdHealth.sh

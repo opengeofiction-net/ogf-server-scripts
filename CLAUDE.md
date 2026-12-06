@@ -217,6 +217,8 @@ Located in `etc/systemd/system/`:
 - `tile-replicate@.service`: Template for tile replication
 - `tile-render-lowzoom@.timer` + `tile-render-midzoom@.timer` + `.service`: Scheduled tile rendering
 - `tile-refresh-external-data@.service` + `.timer`: External data refresh
+- `ogf-renderd-health.service` + `.timer`: every five minutes, checks that renderd is running and replication is advancing
+- `renderd.service.d/10-restart.conf`: drop-in giving the packaged renderd unit `Restart=on-failure`
 
 **Scheduled Utilities:**
 - `ogfutil-checkContinent.timer` + `.service`: Continent boundary validation

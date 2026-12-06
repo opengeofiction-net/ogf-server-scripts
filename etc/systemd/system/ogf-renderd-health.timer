@@ -1,0 +1,19 @@
+#
+#  Systemd timer file for the tile server health guard
+#
+#  Every five minutes: a run is a handful of systemctl queries, one journal
+#  scan and a stat per style, and it is often enough that a dead renderd is
+#  noticed before a user reports a stale tile.
+#
+
+[Unit]
+Description=Run the renderd health check every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=ogf-renderd-health.service
+
+[Install]
+WantedBy=timers.target
