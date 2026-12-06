@@ -104,7 +104,11 @@ do
 	fi
 
 	# Fetch the next set of changes
-	pyosmium-get-changes -vv --server=${SERVER} --sequence-file=sequence.txt --outfile=${file} --size=10 ${end_date_opt}
+	# 3 MB per pass, not 10. A single sequence is fetched whole whatever this
+	# says - the limit only stops several minutes being merged into one import
+	# after an outage - so this bounds the work one osm2pgsql run is handed,
+	# not the size of one minute diff
+	pyosmium-get-changes -vv --server=${SERVER} --sequence-file=sequence.txt --outfile=${file} --size=3 ${end_date_opt}
 
 	# Save exit status
 	status=$?
