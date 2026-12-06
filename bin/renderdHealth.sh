@@ -20,12 +20,16 @@
 #  up/down to an Uptime Kuma push monitor. Without it the result is only the
 #  state file below and the failed unit.
 #
+#  A host which does not replicate - the tiles07 test instance - sets
+#  REPLICATION_CHECK=none in the same file. renderd itself is still checked.
+#
 
 set -u
 
 STATE=/run/ogf-renderd-health.state
 REPLICATION_STATE_DIR=/var/www/html/tile/public_html
 REPLICATION_MAX_AGE=3600
+REPLICATION_CHECK=${REPLICATION_CHECK:-files}
 problems=()
 notes=()
 
@@ -49,15 +53,17 @@ fi
 
 # tileReplicate.sh rewrites this only after a diff with content is applied, so
 # an hour of silence is a stalled replication, not a quiet map
-now=$(date +%s)
-for f in "${REPLICATION_STATE_DIR}"/*-replication-in-state.txt; do
-	[ -e "$f" ] || continue
-	age=$(( now - $(stat -c %Y "$f") ))
-	if [ "$age" -gt "$REPLICATION_MAX_AGE" ]; then
-		style=$(basename "$f" -replication-in-state.txt)
-		problems+=("$style replication state is ${age}s old")
-	fi
-done
+if [ "$REPLICATION_CHECK" != "none" ]; then
+	now=$(date +%s)
+	for f in "${REPLICATION_STATE_DIR}"/*-replication-in-state.txt; do
+		[ -e "$f" ] || continue
+		age=$(( now - $(stat -c %Y "$f") ))
+		if [ "$age" -gt "$REPLICATION_MAX_AGE" ]; then
+			style=$(basename "$f" -replication-in-state.txt)
+			problems+=("$style replication state is ${age}s old")
+		fi
+	done
+fi
 
 note_str=""
 [ "${#notes[@]}" -gt 0 ] && note_str=" note: $(IFS='; '; echo "${notes[*]}")"
